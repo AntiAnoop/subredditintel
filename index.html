@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subreddit Intel - Find Customers, Not Just Mentions</title>
+    <style>
+        /* === Global Styles & Variables === */
+        :root {
+            --primary-color: #4f46e5; /* Indigo */
+            --primary-hover: #4338ca;
+            --text-dark: #111827; /* Gray 900 */
+            --text-medium: #374151; /* Gray 700 */
+            --text-light: #6b7280; /* Gray 500 */
+            --bg-light: #f9fafb; /* Gray 50 */
+            --bg-white: #ffffff;
+            --border-color: #e5e7eb; /* Gray 200 */
+            --border-radius-lg: 12px;
+            --border-radius-md: 8px;
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+            line-height: 1.6;
+            background-color: var(--bg-light);
+            color: var(--text-medium);
+        }
+
+        .container {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* === Typography === */
+        h1, h2, h3, h4 {
+            color: var(--text-dark);
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 16px;
+        }
+
+        h1 {
+            font-size: 3rem; /* 48px */
+            font-weight: 800;
+        }
+
+        h2 {
+            font-size: 2.25rem; /* 36px */
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        h3 {
+            font-size: 1.25rem; /* 20px */
+        }
+        
+        h4 {
+            font-size: 1.125rem; /* 18px */
+            color: var(--primary-color);
+        }
+
+        p {
+            font-size: 1rem; /* 16px */
+            margin-bottom: 16px;
+        }
+
+        .subheadline {
+            font-size: 1.25rem; /* 20px */
+            color: var(--text-light);
+            max-width: 700px;
+            margin: 0 auto 32px auto;
+        }
+
+        .section-subheadline {
+            font-size: 1.125rem; /* 18px */
+            color: var(--text-light);
+            text-align: center;
+            max-width: 700px;
+            margin: -16px auto 48px auto;
+        }
+
+        /* === Buttons & Links === */
+        .cta-button {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: var(--bg-white);
+            padding: 12px 24px;
+            border-radius: var(--border-radius-md);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .cta-button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .cta-button-secondary {
+            display: inline-block;
+            background-color: var(--bg-white);
+            color: var(--text-medium);
+            padding: 10px 20px;
+            border-radius: var(--border-radius-md);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .cta-button-secondary:hover {
+            border-color: var(--text-light);
+            color: var(--text-dark);
+        }
+
+        /* === Header & Navigation === */
+        header {
+            background-color: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem; /* 24px */
+            font-weight: 700;
+            color: var(--text-dark);
+            text-decoration: none;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 32px;
+        }
+
+        nav ul li a {
+            text-decoration: none;
+            color: var(--text-medium);
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        nav ul li a:hover {
+            color: var(--primary-color);
+        }
+
+        /* === Sections === */
+        section {
+            padding: 80px 0;
+        }
+
+        section:nth-child(odd) {
+            background-color: var(--bg-white);
+        }
+
+        /* === Hero Section === */
+        #hero {
+            padding: 100px 0;
+            text-align: center;
+            background-color: var(--bg-light);
+        }
+
+        .hero-form {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .hero-form input[type="email"] {
+            padding: 14px 20px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-md);
+            font-size: 1rem;
+            width: 300px;
+        }
+        
+        .hero-form .cta-button {
+             padding: 14px 24px;
+        }
+
+        .hero-subtext {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        /* === Problem Section === */
+        .problem-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-top: 48px;
+        }
+
+        .problem-card {
+            background-color: var(--bg-light);
+            padding: 32px;
+            border-radius: var(--border-radius-lg);
+            border: 1px solid var(--border-color);
+        }
+
+        /* === Solution Section === */
+        .solution-pillars {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-top: 48px;
+            text-align: center;
+        }
+
+        .pillar {
+            padding: 24px;
+        }
+        
+        .pillar h3 {
+            font-size: 1.5rem; /* 24px */
+        }
+        
+        .pillar p {
+            font-size: 1.125rem;
+            color: var(--text-light);
+        }
+        
+        .pillar span {
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+
+        /* === Features Section === */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin-top: 48px;
+        }
+
+        .feature-card {
+            background-color: var(--bg-white);
+            padding: 32px;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease-in-out;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .feature-card p strong {
+            color: var(--text-medium);
+        }
+
+        /* === Use Cases Section === */
+        .use-case-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-top: 48px;
+        }
+
+        .use-case-card {
+            background-color: var(--bg-white);
+            padding: 32px;
+            border-radius: var(--border-radius-lg);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-md);
+            transition: all 0.2s ease-in-out;
+        }
+        
+        .use-case-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* === Pricing Section === */
+        #pricing {
+            overflow-x: auto; /* For table responsiveness */
+        }
+        
+        .pricing-table-container {
+            margin-top: 48px;
+        }
+        
+        table {
+            width: 100%;
+            min-width: 800px;
+            border-collapse: collapse;
+            background-color: var(--bg-white);
+            border-radius: var(--border-radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+        }
+        
+        th, td {
+            padding: 24px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        th {
+            background-color: var(--bg-light);
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 1.1rem;
+        }
+        
+        td {
+            color: var(--text-medium);
+        }
+        
+        td:first-child, th:first-child {
+            text-align: left;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+        
+        /* Highlighted "Pro" Column */
+        th:nth-child(3),
+        td:nth-child(3) {
+            border-left: 2px solid var(--primary-color);
+            border-right: 2px solid var(--primary-color);
+        }
+        
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        table .cta-button {
+            width: 100%;
+        }
+
+        /* === Waitlist CTA Section === */
+        #waitlist {
+            background-color: var(--bg-white);
+        }
+
+        .waitlist-form-container {
+            max-width: 600px;
+            margin: 48px auto 0 auto;
+            background-color: var(--bg-white);
+            padding: 40px;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+        }
+        
+        #main-waitlist-form label {
+            display: block;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+        
+        #main-waitlist-form input,
+        #main-waitlist-form select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-md);
+            font-size: 1rem;
+            margin-bottom: 20px;
+            background: var(--bg-light);
+        }
+        
+        #main-waitlist-form .cta-button {
+            width: 100%;
+            font-size: 1.1rem;
+            padding: 16px;
+        }
+
+        .small-text {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            text-align: center;
+            margin-top: 16px;
+            margin-bottom: 0;
+        }
+
+        /* === Footer === */
+        footer {
+            background-color: var(--bg-light);
+            border-top: 1px solid var(--border-color);
+            padding: 40px 0;
+            text-align: center;
+        }
+        
+        footer .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        footer p {
+            color: var(--text-light);
+            margin-bottom: 0;
+        }
+        
+        footer ul {
+            display: flex;
+            list-style: none;
+            gap: 24px;
+        }
+        
+        footer ul li a {
+            text-decoration: none;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+        
+        footer ul li a:hover {
+            color: var(--text-dark);
+        }
+
+        /* === Responsive Styles === */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem; /* 40px */
+            }
+            
+            h2 {
+                font-size: 2rem; /* 32px */
+            }
+            
+            .subheadline {
+                font-size: 1.125rem; /* 18px */
+            }
+
+            nav ul {
+                display: none; /* Simple responsive nav: hide links */
+            }
+            
+            .hero-form {
+                flex-direction: column;
+                width: 90%;
+                margin: 0 auto 16px auto;
+            }
+            
+            .hero-form input[type="email"] {
+                width: 100%;
+            }
+            
+            .hero-form .cta-button {
+                width: 100%;
+            }
+
+            .problem-grid,
+            .solution-pillars,
+            .features-grid,
+            .use-case-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            section {
+                padding: 60px 0;
+            }
+            
+            #hero {
+                padding: 60px 0;
+            }
+            
+            .waitlist-form-container {
+                padding: 24px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <nav>
+                <a href="#" class="logo">Subreddit Intel</a>
+                <ul>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#use-cases">Why Us?</a></li>
+                    <li><a href="#pricing">Pricing</a></li>
+                </ul>
+                <a href="#waitlist" class="cta-button">Join Early Access</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+
+        <section id="hero">
+            <div class="container">
+                <h1>Stop Finding Mentions.<br>Start Finding Customers.</h1>
+                <p class="subheadline">
+                    Subreddit Intel is the AI-powered copilot that filters out 99% of the noise and finds you sales leads, competitor complaints, and high-value conversations—before anyone else.
+                </p>
+                <div class="hero-form">
+                    <form action="#" method="POST">
+                        <input type="email" name="email" placeholder="Enter your email address" required>
+                        <button type="submit" class="cta-button">Get Early Access</button>
+                    </form>
+                </div>
+                <p class="hero-subtext">Join 500+ other founders & marketers. No spam, ever.</p>
+            </div>
+        </section>
+
+        <section id="problem">
+            <div class="container">
+                <h2>Your Current "Reddit System" Is Broken.</h2>
+                <p class="section-subheadline">You know the answers are on Reddit. But finding them is a full-time job.</p>
+                <div class="problem-grid">
+                    <div class="problem-card">
+                        <h3>You're Drowning in Noise</h3>
+                        <p>Your inbox is flooded with useless "alerts" from noisy, free tools every time a keyword is mentioned. You waste an hour every day just to find <em>one</em> good conversation.</p>
+                    </div>
+                    <div class="problem-card">
+                        <h3>You're Missing the <em>Intent</em></h3>
+                        <p>You get an alert, but... so what? Is the person angry? Are they looking to buy? Is it a question? Basic keyword tools can't tell you, so you miss every real opportunity.</p>
+                    </div>
+                    <div class="problem-card">
+                        <h3>You're Paying for Diluted Data</h3>
+                        <p>Enterprise tools charge $200/mo to "monitor" 10 platforms... badly. You're paying for features you don't need and getting shallow insights on the <em>one</em> platform you care about.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="solution">
+            <div class="container">
+                <h2>From Noise to Opportunity in One Click.</h2>
+                <p class="section-subheadline">
+                    Subreddit Intel isn't another "monitoring" tool. It's a Reddit-native <strong>Intelligence Copilot.</strong>
+                    <br>We analyze the <em>intent</em> of every post and comment so you only see the 5% that matters.
+                </p>
+                <div class="solution-pillars">
+                    <div class="pillar">
+                        <h3>Find the <span>Signal</span></h3>
+                        <p>Our AI doesn't just find keywords; it finds intent. Instantly see the sentiment behind every mention.</p>
+                    </div>
+                    <div class="pillar">
+                        <h3>Go <span>Deeper</span></h3>
+                        <p>Track competitors, discover niche trends, and get alerted when a Reddit post starts ranking on Google.</p>
+                    </div>
+                    <div class="pillar">
+                        <h3>Act <span>Faster</span></h3>
+                        <p>Get one daily "Priority Brief" with the top conversations. No more flooded inboxes. Just 5 minutes of focused action.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="features">
+            <div class="container">
+                <h2>Everything You Need to Win on Reddit.</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <h3>AI Sentiment & Intent Analysis</h3>
+                        <p>Stop guessing. Instantly filter conversations by intent.
+                            <br>• Find <strong>[Negative]</strong> posts about your competitor to find their unhappy customers.
+                            <br>• Find <strong>[Question]</strong> posts in your niche to establish yourself as an expert.
+                            <br>• Find <strong>[Positive]</strong> posts about your brand to capture testimonials.
+                        </p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>Competitor Intelligence Dashboard</h3>
+                        <p>Add up to 3 competitors and let our AI do the rest. See a live dashboard of their mention volume, track their public sentiment over time, and get alerts on the most common complaints they receive. Learn from their mistakes and steal their customers.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>Google-Ranking Post Alerts</h3>
+                        <p>This is the ultimate growth hack. We monitor Google and alert you <em>the moment</em> a Reddit thread mentioning your keywords starts ranking on the front page. Get the top comment and enjoy a permanent, high-traffic lead source for years.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>The 'Priority Brief' Digest</h3>
+                        <p>Forget 50 separate, useless emails. Get one, smart email per day (or a Slack message) with the top 3-5 conversations our AI has identified as high-value, high-intent opportunities. It's the only email you'll actually <em>want</em> to open.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="use-cases">
+            <div class="container">
+                <h2>Built for People Who <em>Build</em>.</h2>
+                <div class="use-case-grid">
+                    <div class="use-case-card">
+                        <h4>For SaaS Founders</h4>
+                        <p>Validate your idea, find your first 100 customers, and get unfiltered product feedback. Stop building in a bubble and find the exact "pain point" conversations of users <em>begging</em> for your solution.</p>
+                    </div>
+                    <div class="use-case-card">
+                        <h4>For Marketers</h4>
+                        <p>Dominate your niche. Find high-authority content opportunities, discover the exact language your customers use for your ad copy, and surgically engage in high-intent conversations to build a loyal community.</p>
+                    </div>
+                    <div class="use-case-card">
+                        <h4>For Solopreneurs & Agencies</h4>
+                        <p>Save 10+ hours a week. Monitor your brand (and your clients' brands) on autopilot. Ditch the manual scrolling and focus on what you do best. Your clients will think you're a genius.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="pricing">
+            <div class="container">
+                <h2>Powerful Intel Shouldn't Be an Enterprise Luxury.</h2>
+                <p class="section-subheadline">Our mission is to give you more power than a $300/mo enterprise tool, for a fraction of the price. Simple, transparent, and built for you.</p>
+                
+                <div class="pricing-table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Plan</th>
+                                <th>Starter (The F5Bot Killer)</th>
+                                <th>Pro (The Everything Killer)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Price</strong></td>
+                                <td><strong>$0 / mo</strong><br><span style="font-size: 0.9em; color: var(--text-light);">Always free.</span></td>
+                                <td><strong>$29 / mo</strong><br><span style="font-size: 0.9em; color: var(--primary-color);">Waitlist gets 50% off!</span></td>
+                            </tr>
+                            <tr>
+                                <td>Keywords</td>
+                                <td>3 Keywords</td>
+                                <td>✅ <strong>Unlimited Keywords</strong></td>
+                            </tr>
+                            <tr>
+                                <td>Subreddit Targets</td>
+                                <td>2 Subreddit Targets</td>
+                                <td>✅ <strong>Unlimited Subreddit Targets</strong></td>
+                            </tr>
+                            <tr>
+                                <td>Alerts</td>
+                                <td>Daily Email Digest (Basic)</td>
+                                <td>✅ <strong>The 'Priority Brief' Digest</strong></td>
+                            </tr>
+                            <tr>
+                                <td>AI Sentiment Analysis</td>
+                                <td>❌</td>
+                                <td>✅ <strong>Included</strong></td>
+                            </tr>
+                            <tr>
+                                <td>Competitor Tracking (3)</td>
+                                <td>❌</td>
+                                <td>✅ <strong>Included</strong></td>
+                            </tr>
+                            <tr>
+                                <td>Google-Ranking Post Alerts</td>
+                                <td>❌</td>
+                                <td>✅ <strong>Included</strong></td>
+                            </tr>
+                            <tr>
+                                <td>Slack & Discord Alerts</td>
+                                <td>❌</td>
+                                <td>✅ <strong>Included</strong></td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td><a href="#waitlist" class="cta-button-secondary">Get Started for Free</a></td>
+                                <td><a href="#waitlist" class="cta-button">Join Early Access</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="waitlist">
+            <div class="container">
+                <h2>Get on the Early Access List.</h2>
+                <p class="section-subheadline">
+                    We're launching soon. Join the waitlist to lock in your <strong>50% discount for the first 3 months</strong> on the Pro plan. Be the first to stop guessing and start winning on Reddit.
+                </p>
+                
+                <div class="waitlist-form-container">
+                    <form id="main-waitlist-form" action="#" method="POST">
+                        <label for="name">First Name</label>
+                        <input type="text" id="name" name="name" placeholder="e.g., Alex" required>
+                        
+                        <label for="email-main">Your Email*</label>
+                        <input type="email" id="email-main" name="email" placeholder="alex@mycompany.com" required>
+                        
+                        <label for="usecase">What's your primary role?</label>
+                        <select id="usecase" name="usecase">
+                            <option value="founder">Founder / Maker</option>
+                            <option value="marketer">Marketer</option>
+                            <option value="agency">Agency / Freelancer</option>
+                            <option value="other">Just Browsing</option>
+                        </select>
+                        
+                        <button type="submit" class="cta-button">Join the Waitlist Now →</button>
+                    </form>
+                    <p class="small-text">No spam. We'll only email you with updates and your early access link.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>© 2025 Subreddit Intel. All rights reserved.</p>
+            <ul>
+                <li><a href="#">Twitter / X</a></li>
+                <li><a href="#">LinkedIn</a></li>
+                <li><a href="#">Privacy Policy</a></li>
+                <li><a href="#">Terms of Service</a></li>
+            </ul>
+        </div>
+    </footer>
+
+</body>
+</html>
